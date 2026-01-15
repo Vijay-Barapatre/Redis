@@ -1,0 +1,16 @@
+﻿  Determining projects to restore...
+  All projects are up-to-date for restore.
+  RedisLearning.Domain -> D:\MyPOC\Redis\src\RedisLearning.Domain\bin\Debug\net8.0\RedisLearning.Domain.dll
+  RedisLearning.Shared -> D:\MyPOC\Redis\src\RedisLearning.Shared\bin\Debug\net8.0\RedisLearning.Shared.dll
+  RedisLearning.Application -> D:\MyPOC\Redis\src\RedisLearning.Application\bin\Debug\net8.0\RedisLearning.Application.dll
+D:\MyPOC\Redis\src\RedisLearning.Infrastructure\Redis\DataStructures\RedisStringOperations.cs(50,65): error CS1503: Argument 3: cannot convert from 'System.TimeSpan?' to 'StackExchange.Redis.Expiration' [D:\MyPOC\Redis\src\RedisLearning.Infrastructure\RedisLearning.Infrastructure.csproj]
+D:\MyPOC\Redis\src\RedisLearning.Infrastructure\Redis\DataStructures\RedisListOperations.cs(193,16): error CS0019: Operator '??' cannot be applied to operands of type 'long' and 'long' [D:\MyPOC\Redis\src\RedisLearning.Infrastructure\RedisLearning.Infrastructure.csproj]
+
+Build FAILED.
+
+D:\MyPOC\Redis\src\RedisLearning.Infrastructure\Redis\DataStructures\RedisStringOperations.cs(50,65): error CS1503: Argument 3: cannot convert from 'System.TimeSpan?' to 'StackExchange.Redis.Expiration' [D:\MyPOC\Redis\src\RedisLearning.Infrastructure\RedisLearning.Infrastructure.csproj]
+D:\MyPOC\Redis\src\RedisLearning.Infrastructure\Redis\DataStructures\RedisListOperations.cs(193,16): error CS0019: Operator '??' cannot be applied to operands of type 'long' and 'long' [D:\MyPOC\Redis\src\RedisLearning.Infrastructure\RedisLearning.Infrastructure.csproj]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:02.41

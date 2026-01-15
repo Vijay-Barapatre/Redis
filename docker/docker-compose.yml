@@ -1,0 +1,151 @@
+version: '3.8'
+
+# =============================================================================
+# Redis + MongoDB Learning Project - Docker Compose
+# =============================================================================
+# This docker-compose file sets up the required infrastructure:
+# - Redis: In-memory data store for caching
+# - MongoDB: Document database
+# - SQL Server: Relational database (optional)
+# - Redis Commander: Web UI for Redis management
+# - Mongo Express: Web UI for MongoDB management
+# =============================================================================
+
+services:
+  # ===========================================================================
+  # REDIS - In-Memory Data Store
+  # ===========================================================================
+  # Redis is an open-source, in-memory data structure store used as:
+  # - Database
+  # - Cache
+  # - Message broker
+  # - Streaming engine
+  # ===========================================================================
+  redis:
+    image: redis:7.2-alpine
+    container_name: redis-learning
+    ports:
+      - "6379:6379"
+    # Redis configuration for learning/development
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - learning-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===========================================================================
+  # MONGODB - Document Database
+  # ===========================================================================
+  # MongoDB is a NoSQL document database that stores data in JSON-like format.
+  # We use it as the primary database alongside Redis caching.
+  # ===========================================================================
+  mongodb:
+    image: mongo:7.0
+    container_name: mongo-learning
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: RedisLearningDb
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - learning-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh mongodb://localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===========================================================================
+  # SQL SERVER - Relational Database (Optional)
+  # ===========================================================================
+  # SQL Server for demonstrating Redis as a cache layer in front of RDBMS.
+  # Used to compare performance: Cache vs Direct DB access.
+  # ===========================================================================
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-learning
+    ports:
+      - "1433:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "YourStrong@Passw0rd"
+      MSSQL_PID: "Developer"
+    volumes:
+      - sql_data:/var/opt/mssql
+    networks:
+      - learning-network
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "YourStrong@Passw0rd" -Q "SELECT 1" -C || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===========================================================================
+  # REDIS COMMANDER - Web UI for Redis
+  # ===========================================================================
+  # Browser-based UI to visualize and manage Redis data.
+  # Access at: http://localhost:8081
+  # ===========================================================================
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: redis-commander
+    ports:
+      - "8081:8081"
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    depends_on:
+      - redis
+    networks:
+      - learning-network
+
+  # ===========================================================================
+  # MONGO EXPRESS - Web UI for MongoDB
+  # ===========================================================================
+  # Browser-based UI to visualize and manage MongoDB data.
+  # Access at: http://localhost:8082
+  # ===========================================================================
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongo-express
+    ports:
+      - "8082:8081"
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: admin123
+      ME_CONFIG_MONGODB_URL: mongodb://admin:admin123@mongodb:27017/
+      ME_CONFIG_BASICAUTH: "false"
+    depends_on:
+      - mongodb
+    networks:
+      - learning-network
+
+# =============================================================================
+# VOLUMES - Persistent Data Storage
+# =============================================================================
+volumes:
+  redis_data:
+    name: redis-learning-data
+  mongo_data:
+    name: mongo-learning-data
+  sql_data:
+    name: sql-learning-data
+
+# =============================================================================
+# NETWORKS - Container Communication
+# =============================================================================
+networks:
+  learning-network:
+    name: redis-learning-network
+    driver: bridge
